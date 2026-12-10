@@ -29,6 +29,22 @@ M.bufnr_from_path = function(path)
     return vim.uri_to_bufnr(vim.uri_from_fname(path))
 end
 
+---@param winnr integer
+---@param size {width?: integer, height?: integer}
+M.resize_win = function(winnr, size)
+    -- `nvim_win_set_{width,height}` were deprecated in favor of `nvim_win_resize` in 0.13
+    if api.nvim_win_resize then
+        api.nvim_win_resize(winnr, size.width or -1, size.height or -1, {})
+        return
+    end
+    if size.height then
+        api.nvim_win_set_height(winnr, size.height)
+    end
+    if size.width then
+        api.nvim_win_set_width(winnr, size.width)
+    end
+end
+
 ---@param bufnr integer
 ---@param start integer
 ---@param end_ integer

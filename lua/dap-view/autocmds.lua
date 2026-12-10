@@ -20,10 +20,10 @@ api.nvim_create_autocmd({ "WinClosed", "WinNew" }, {
                 -- Only if not manually resized (#203)
                 local height, width = require("dap-view.util.size").size()
                 if state.og_height and height == state.og_height then
-                    api.nvim_win_set_height(state.winnr, state.og_height)
+                    util.resize_win(state.winnr, { height = state.og_height })
                 end
                 if state.og_width and width == state.og_width then
-                    api.nvim_win_set_width(state.winnr, state.og_width)
+                    util.resize_win(state.winnr, { width = state.og_width })
                 end
             end
         end)

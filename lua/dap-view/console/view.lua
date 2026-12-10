@@ -273,8 +273,8 @@ M.switch_term_buf = function()
         -- but resizing the window does (`jobresize` doesn't, it only resizes the pty)
         if api.nvim_win_get_buf(winnr) == term_bufnr then
             local height = api.nvim_win_get_height(winnr)
-            api.nvim_win_set_height(winnr, height + (height > 1 and -1 or 1))
-            api.nvim_win_set_height(winnr, height)
+            util.resize_win(winnr, { height = height + (height > 1 and -1 or 1) })
+            util.resize_win(winnr, { height = height })
         end
 
         api.nvim_win_call(winnr, function()

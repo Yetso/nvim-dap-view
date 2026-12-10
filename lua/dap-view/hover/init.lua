@@ -1,5 +1,6 @@
 local state = require("dap-view.state")
 local setup = require("dap-view.setup")
+local util = require("dap-view.util")
 
 local keymap = require("dap-view.views.keymaps.util").keymap
 
@@ -47,8 +48,7 @@ M.set_keymaps = function(buffer)
 
                 local line, width = unpack(require("dap-view.hover.view").show(buffer))
 
-                api.nvim_win_set_height(state.hover_winnr, line)
-                api.nvim_win_set_width(state.hover_winnr, width)
+                util.resize_win(state.hover_winnr, { width = width, height = line })
             end
         end)()
     end, { buffer = buffer, desc = "toggle" })
@@ -69,8 +69,7 @@ M.set_keymaps = function(buffer)
 
                 local line, width = unpack(require("dap-view.hover.view").show(buffer))
 
-                api.nvim_win_set_height(state.hover_winnr, line)
-                api.nvim_win_set_width(state.hover_winnr, width)
+                util.resize_win(state.hover_winnr, { width = width, height = line })
             end
         end)()
     end, { buffer = buffer, desc = "set value" })
