@@ -14,7 +14,11 @@ local ns = require("dap-view.globals").NAMESPACE_VT
 M.set_virtual_text = function(enable)
     setup.config.virtual_text.enabled = enable
 
-    M.virtual_text()
+    if enable then
+        M.virtual_text()
+    else
+        M.clear_virtual_text()
+    end
 end
 
 ---@param session dap.Session?
@@ -57,15 +61,17 @@ M.set_last_frames = function(threads)
 end
 
 M.virtual_text = function()
-    local session = require("dap").session()
-
-    M.clear_virtual_text(session)
-
     local vt_config = setup.config.virtual_text
 
+    -- Disabling already clears the virtual text, so there's nothing to do
+    -- This runs on every `variables` response, so bail out early
     if not vt_config.enabled then
         return
     end
+
+    local session = require("dap").session()
+
+    M.clear_virtual_text(session)
 
     if
         session == nil
