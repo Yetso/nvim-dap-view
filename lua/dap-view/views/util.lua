@@ -17,7 +17,7 @@ M.get_bufnr_from_path = function(file_path)
         return
     end
 
-    local bufnr = vim.uri_to_bufnr(vim.uri_from_fname(abs_path))
+    local bufnr = util.bufnr_from_path(abs_path)
 
     return bufnr
 end

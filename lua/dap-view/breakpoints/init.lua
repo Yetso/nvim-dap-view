@@ -1,4 +1,5 @@
 local state = require("dap-view.state")
+local util = require("dap-view.util")
 
 local M = {}
 
@@ -12,7 +13,7 @@ M.clear_stale_disabled_bps = function(payload)
                 local path = vim.tbl_get(bp_, "source", "path")
 
                 if path then
-                    local buf_ = vim.uri_to_bufnr(vim.uri_from_fname(path))
+                    local buf_ = util.bufnr_from_path(path)
 
                     if bp.line == bp_.line and bp.buf == buf_ then
                         vim.api.nvim_buf_del_extmark(buf, ns, bp.disabled_extmark_id)

@@ -1,6 +1,7 @@
 local hl = require("dap-view.util.hl")
 local setup = require("dap-view.setup")
 local state = require("dap-view.state")
+local util = require("dap-view.util")
 
 local M = {}
 
@@ -35,7 +36,7 @@ M.clear_virtual_text = function(session)
                 end
             end
         else
-            local buf = vim.uri_to_bufnr(vim.uri_from_fname(fname))
+            local buf = util.bufnr_from_path(fname)
 
             api.nvim_buf_clear_namespace(buf, ns, 0, -1)
         end
@@ -79,7 +80,7 @@ M.virtual_text = function()
 
     local bufnr = vim.fn.bufnr(frame.source.path, false)
     if bufnr == -1 then
-        bufnr = vim.uri_to_bufnr(vim.uri_from_fname(frame.source.path))
+        bufnr = util.bufnr_from_path(frame.source.path)
     end
 
     local ft = vim.bo[bufnr].ft
