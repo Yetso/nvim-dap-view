@@ -27,7 +27,8 @@ end
 
 ---@param view dapview.Section
 ---@param skip_restore_cursor? boolean
-M.switch_to_view = function(view, skip_restore_cursor)
+---@param show_opts? table Passed to the view's `show`
+M.switch_to_view = function(view, skip_restore_cursor, show_opts)
     if not util.is_buf_valid(state.bufnr) or not util.is_win_valid(state.winnr) then
         return
     end
@@ -51,7 +52,7 @@ M.switch_to_view = function(view, skip_restore_cursor)
 
     require("dap-view.options.winbar").refresh_winbar()
 
-    require("dap-view." .. view .. ".view").show()
+    require("dap-view." .. view .. ".view").show(show_opts)
 
     if not skip_restore_cursor then
         local buf_len = api.nvim_buf_line_count(state.bufnr)

@@ -12,6 +12,17 @@ local vt = require("dap-view.virtual-text")
 
 local SUBSCRIPTION_ID = "dap-view"
 
+---References of the scopes whose variables nvim-dap is still fetching
+---@type table<integer, boolean>
+local pending_scopes = {}
+
+local show_scopes_from_dap = function()
+    -- We must wrap in a coroutine because we may fetch variables on the fly
+    coroutine.wrap(function()
+        require("dap-view.views").switch_to_view("scopes", false, { reuse_dap_variables = true })
+    end)()
+end
+
 dap.listeners.on_session[SUBSCRIPTION_ID] = function(_, new)
     if new then
         local config = setup.config
@@ -165,7 +176,7 @@ dap.listeners.after.setBreakpoints[SUBSCRIPTION_ID] = function(_, _, payload)
     end
 end
 
-dap.listeners.after.scopes[SUBSCRIPTION_ID] = function(session)
+dap.listeners.after.scopes[SUBSCRIPTION_ID] = function(session, _, response)
     if state.current_section == "sessions" then
         require("dap-view.views").switch_to_view("sessions")
     elseif state.current_section == "threads" then
@@ -180,11 +191,23 @@ dap.listeners.after.scopes[SUBSCRIPTION_ID] = function(session)
     -- It may cause race conditions
     refresher.refresh_all_expressions()
 
+    pending_scopes = {}
+
     if state.current_section == "scopes" then
-        -- We must wrap in a coroutine because we fetch variables on the fly
-        coroutine.wrap(function()
-            require("dap-view.views").switch_to_view("scopes")
-        end)()
+        -- When the response is from nvim-dap fetching the scopes of the current frame,
+        -- nvim-dap also fetches their variables: wait for them instead of requesting them again
+        local scopes = response and response.scopes
+        if scopes and session.current_frame and session.current_frame.scopes == scopes then
+            for _, scope in ipairs(scopes) do
+                if not scope.expensive then
+                    pending_scopes[scope.variablesReference] = true
+                end
+            end
+        end
+
+        if next(pending_scopes) == nil then
+            show_scopes_from_dap()
+        end
     end
 end
 
@@ -206,7 +229,15 @@ for _, listener in ipairs(continue) do
     end
 end
 
-dap.listeners.after.variables[SUBSCRIPTION_ID] = function()
+dap.listeners.after.variables[SUBSCRIPTION_ID] = function(_, _, _, args)
+    if args and pending_scopes[args.variablesReference] then
+        pending_scopes[args.variablesReference] = nil
+
+        if next(pending_scopes) == nil and state.current_section == "scopes" then
+            show_scopes_from_dap()
+        end
+    end
+
     vt.virtual_text()
 end
 

@@ -24,23 +24,31 @@ local session
 ---@param line integer
 ---@param depth integer
 ---@param canvas dapview.Canvas
-local function show_variables(variables_reference, parent_path, line, depth, canvas)
+---@param variables? dap.Variable[] Variables already fetched by nvim-dap, skips the request
+local function show_variables(variables_reference, parent_path, line, depth, canvas, variables)
     local parent_line = line
-    local err, response = session:request("variables", { variablesReference = variables_reference })
 
-    if err then
-        local err_content = string.rep("\t", depth + 1) .. fmt.dap_error(err)
+    if variables then
+        -- Do not sort nvim-dap's list in place
+        variables = vim.list_slice(variables)
+    else
+        local err, response = session:request("variables", { variablesReference = variables_reference })
 
-        canvas.contents[#canvas.contents + 1] = err_content
+        if err then
+            local err_content = string.rep("\t", depth + 1) .. fmt.dap_error(err)
 
-        canvas.highlights[#canvas.highlights + 1] = { { "WatchError", { line, 0 }, { line, #err_content } } }
+            canvas.contents[#canvas.contents + 1] = err_content
 
-        line = line + 1
+            canvas.highlights[#canvas.highlights + 1] =
+                { { "WatchError", { line, 0 }, { line, #err_content } } }
 
-        return line
+            line = line + 1
+
+            return line
+        end
+
+        variables = response and response.variables or {}
     end
-
-    local variables = response and response.variables or {}
 
     local config = setup.config
     local sort_variables = config.render.sort_variables
@@ -106,7 +114,8 @@ local function show_variables(variables_reference, parent_path, line, depth, can
     return line
 end
 
-M.show = function()
+---@param opts? {reuse_dap_variables?: boolean}
+M.show = function(opts)
     if util.is_buf_valid(state.bufnr) and util.is_win_valid(state.winnr) then
         local tmp_session = dap.session()
 
@@ -185,7 +194,10 @@ M.show = function()
             local prev_line = line
 
             if not vim.tbl_contains(state.collapsed_scopes, scope.name) then
-                line = show_variables(scope.variablesReference, scope.name, line, 1, canvas)
+                -- nvim-dap fetches the variables of (non expensive) scopes when stopping
+                -- Their values may be outdated after setting a variable though, so only reuse them when asked to
+                local variables = opts and opts.reuse_dap_variables and scope.variables or nil
+                line = show_variables(scope.variablesReference, scope.name, line, 1, canvas, variables)
             end
 
             if prev_line ~= line then
