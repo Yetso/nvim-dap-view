@@ -9,8 +9,19 @@ local winbar = require("dap-view.options.winbar")
 
 local api = vim.api
 
+local group = api.nvim_create_augroup("nvim-dap-view", {})
+
 api.nvim_create_autocmd({ "WinClosed", "WinNew" }, {
-    callback = function()
+    group = group,
+    callback = function(args)
+        -- WinNew runs in the new window, WinClosed is given the closed one
+        local winnr = args.event == "WinClosed" and tonumber(args.match) or api.nvim_get_current_win()
+
+        -- Floating windows (e.g., completion menus) don't affect the layout, skip the redraw
+        if util.is_win_valid(winnr) and api.nvim_win_get_config(winnr).relative ~= "" then
+            return
+        end
+
         vim.schedule(function()
             if util.is_win_valid(state.winnr) then
                 -- Recalculate function labels
@@ -31,6 +42,7 @@ api.nvim_create_autocmd({ "WinClosed", "WinNew" }, {
 })
 
 api.nvim_create_autocmd("TabEnter", {
+    group = group,
     callback = function()
         local session = dap.session()
         local adapter = session and session.config.type
@@ -89,12 +101,14 @@ api.nvim_create_autocmd("TabEnter", {
 -- Session plugins may run "autosave" hooks with this event as well
 -- Which chould lead to race conditions
 api.nvim_create_autocmd(globals.HAS_0_13 and "SessionWritePre" or "VimLeavePre", {
+    group = group,
     callback = function()
         require("dap-view.vim-sessions").save_state()
     end,
 })
 
 api.nvim_create_autocmd("CursorMoved", {
+    group = group,
     pattern = globals.MAIN_BUF_NAME,
     callback = function()
         -- The window may be invalid when switching tabs, given that now we defer the update when switching tabs
@@ -105,6 +119,7 @@ api.nvim_create_autocmd("CursorMoved", {
 })
 
 api.nvim_create_autocmd("BufUnload", {
+    group = group,
     callback = function(args)
         state.disabled_breakpoint_entries[args.buf] = nil
     end,
