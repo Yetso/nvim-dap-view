@@ -32,6 +32,10 @@ end
 ---@param winnr integer
 ---@param size {width?: integer, height?: integer}
 M.resize_win = function(winnr, size)
+    if size.width == nil and size.height == nil then
+        -- `nvim_win_resize` requires at least one of them
+        return
+    end
     -- `nvim_win_set_{width,height}` were deprecated in favor of `nvim_win_resize` in 0.13
     if api.nvim_win_resize then
         api.nvim_win_resize(winnr, size.width or -1, size.height or -1, {})

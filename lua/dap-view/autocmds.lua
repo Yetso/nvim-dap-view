@@ -30,12 +30,10 @@ api.nvim_create_autocmd({ "WinClosed", "WinNew" }, {
                 -- Resize when closing unrelated windows (#190)
                 -- Only if not manually resized (#203)
                 local height, width = require("dap-view.util.size").size()
-                if state.og_height and height == state.og_height then
-                    util.resize_win(state.winnr, { height = state.og_height })
-                end
-                if state.og_width and width == state.og_width then
-                    util.resize_win(state.winnr, { width = state.og_width })
-                end
+                util.resize_win(state.winnr, {
+                    height = state.og_height and height == state.og_height and state.og_height or nil,
+                    width = state.og_width and width == state.og_width and state.og_width or nil,
+                })
             end
         end)
     end,
