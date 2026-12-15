@@ -43,6 +43,8 @@ M.show = function()
             return
         end
 
+        hl.clear()
+
         for i, _ in ipairs(state.breakpoint_paths_by_line) do
             state.breakpoint_paths_by_line[i] = nil
         end

@@ -15,6 +15,8 @@ M.cleanup_view = function(condition, message)
     if condition then
         vim.wo[state.winnr][0].cursorlineopt = "number"
 
+        hl.clear()
+
         util.set_lines(state.bufnr, 0, -1, false, { message })
 
         hl.hl_range("MissingData", { 0, 0 }, { 0, #message })

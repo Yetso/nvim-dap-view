@@ -221,6 +221,8 @@ M.show = function(opts)
             return
         end
 
+        hl.clear()
+
         util.set_lines(state.bufnr, 0, line - 1, false, canvas.contents)
 
         for _, highlights in ipairs(canvas.highlights) do

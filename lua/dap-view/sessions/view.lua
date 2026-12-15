@@ -50,6 +50,8 @@ M.show = function()
 
         ---@cast focused dap.Session
 
+        hl.clear()
+
         local line = 0
 
         line = show_children_sessions(dap.sessions(), focused.id, line)

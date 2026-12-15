@@ -11,6 +11,13 @@ M.hl_range = function(hl_group, start, finish, bufnr)
     vim.hl.range(bufnr or state.bufnr, globals.NAMESPACE, "NvimDapView" .. hl_group, start, finish)
 end
 
+---Remove the highlights and other extmarks of the previous render
+---Replacing the lines does not delete their extmarks, so they would pile up otherwise
+---@param bufnr integer?
+M.clear = function(bufnr)
+    vim.api.nvim_buf_clear_namespace(bufnr or state.bufnr, globals.NAMESPACE, 0, -1)
+end
+
 M.types_to_hl_group = {
     boolean = "Boolean",
     bool = "Boolean",

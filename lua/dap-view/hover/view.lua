@@ -169,6 +169,8 @@ M.show = function(bufnr)
         end
     end
 
+    hl.clear(bufnr)
+
     util.set_lines(bufnr, 0, height, false, canvas.contents)
 
     for _, highlights in ipairs(canvas.highlights) do

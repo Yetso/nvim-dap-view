@@ -58,6 +58,8 @@ M.show = function()
             state.frame_line_by_frame_id[k] = nil
         end
 
+        hl.clear()
+
         local line = 0
         local config = setup.config
 

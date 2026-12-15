@@ -86,6 +86,8 @@ M.show = function()
             return
         end
 
+        hl.clear()
+
         local line = 0
 
         -- Sort expressions to keep a "stable" experience

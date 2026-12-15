@@ -68,6 +68,8 @@ M.show = function()
             content[#content + 1] = text
         end
 
+        hl.clear()
+
         util.set_lines(state.bufnr, 0, -1, false, content)
 
         for k, condition in pairs(conditions) do
