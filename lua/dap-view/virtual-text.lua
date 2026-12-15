@@ -53,6 +53,14 @@ end
 
 ---@param threads table<number, dap.Thread>
 M.set_last_frames = function(threads)
+    -- Only the virtual text compares against the previous frames
+    if not setup.config.virtual_text.enabled then
+        return
+    end
+
+    -- Keep only the latest frames (nvim-dap keeps them across stops), not every frame since the session started
+    state.last_frames = {}
+
     for _, t in pairs(threads or {}) do
         for _, f in ipairs(t.frames or {}) do
             state.last_frames[f.id] = f
