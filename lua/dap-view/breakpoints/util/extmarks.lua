@@ -19,7 +19,6 @@ M.copy_extmarks = function(src_bufnr, src_row, target_row, col_offset)
     )
 
     for _, extmark in ipairs(extmarks) do
-        local namespace = extmark[1]
         local col = extmark[3]
         local opts = extmark[4]
 
@@ -30,11 +29,12 @@ M.copy_extmarks = function(src_bufnr, src_row, target_row, col_offset)
         if opts then
             api.nvim_buf_set_extmark(
                 state.bufnr,
-                opts.ns_id or globals.NAMESPACE,
+                -- Not the source extmark's namespace and id: the copies must be cleared with the view's
+                -- other highlights, and ids from different source buffers would collide (moving the copy)
+                globals.NAMESPACE,
                 target_row,
                 col + col_offset,
                 {
-                    id = namespace,
                     end_col = opts.end_col,
                     priority = opts.priority,
                     hl_group = opts.hl_group,

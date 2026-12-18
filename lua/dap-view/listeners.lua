@@ -16,10 +16,11 @@ local SUBSCRIPTION_ID = "dap-view"
 ---@type table<integer, boolean>
 local pending_scopes = {}
 
-local show_scopes_from_dap = function()
+---@param reuse_dap_variables boolean only when nvim-dap just fetched them, they may be outdated otherwise
+local show_scopes = function(reuse_dap_variables)
     -- We must wrap in a coroutine because we may fetch variables on the fly
     coroutine.wrap(function()
-        require("dap-view.views").switch_to_view("scopes", false, { reuse_dap_variables = true })
+        require("dap-view.views").switch_to_view("scopes", false, { reuse_dap_variables = reuse_dap_variables })
     end)()
 end
 
@@ -205,8 +206,9 @@ dap.listeners.after.scopes[SUBSCRIPTION_ID] = function(session, _, response)
             end
         end
 
+        -- Not nvim-dap's fetch (or nothing to wait for): its variables may be outdated, request them
         if next(pending_scopes) == nil then
-            show_scopes_from_dap()
+            show_scopes(false)
         end
     end
 end
@@ -234,7 +236,7 @@ dap.listeners.after.variables[SUBSCRIPTION_ID] = function(_, _, _, args)
         pending_scopes[args.variablesReference] = nil
 
         if next(pending_scopes) == nil and state.current_section == "scopes" then
-            show_scopes_from_dap()
+            show_scopes(true)
         end
     end
 
